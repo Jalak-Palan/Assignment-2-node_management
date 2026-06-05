@@ -79,6 +79,22 @@ const testEndpoint2 = async () => {
   return successData.data;
 };
 
+const testEndpoint3 = async () => {
+  console.log("\n--- Testing Endpoint 3: GET /api/notes (Get All Notes) ---");
+
+  const res = await fetch(BASE_URL);
+  const data = await res.json();
+  console.log("Status:", res.status);
+  console.log("Response Count:", data.count);
+  console.log("Response Success:", data.success);
+  if (res.status !== 200 || data.success !== true || typeof data.count !== "number" || !Array.isArray(data.data)) {
+    throw new Error("Success test failed for Endpoint 3");
+  }
+  
+  console.log("Endpoint 3 test passed!");
+  return data.data;
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -86,6 +102,8 @@ const run = async () => {
       await testEndpoint1();
     } else if (testNum === "2") {
       await testEndpoint2();
+    } else if (testNum === "3") {
+      await testEndpoint3();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }

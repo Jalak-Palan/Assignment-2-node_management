@@ -70,7 +70,26 @@ const createBulkNotes = async (req, res, next) => {
   }
 };
 
+// @desc    Get all notes
+// @route   GET /api/notes
+// @access  Public
+const getAllNotes = async (req, res, next) => {
+  try {
+    const notes = await Note.find();
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes fetched successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createNote,
-  createBulkNotes
+  createBulkNotes,
+  getAllNotes
 };
