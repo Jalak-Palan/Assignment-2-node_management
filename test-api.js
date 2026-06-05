@@ -39,11 +39,53 @@ const testEndpoint1 = async () => {
   return successData.data;
 };
 
+const testEndpoint2 = async () => {
+  console.log("\n--- Testing Endpoint 2: POST /api/notes/bulk (Create Bulk) ---");
+
+  // Test validation error
+  const invalidRes = await fetch(`${BASE_URL}/bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ notes: [] })
+  });
+  const invalidData = await invalidRes.json();
+  console.log("Validation test status:", invalidRes.status);
+  console.log("Validation test response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Validation test failed for Endpoint 2");
+  }
+
+  // Test successful creation
+  const bulkData = {
+    notes: [
+      { title: "Note one",   content: "Content one",   category: "work"     },
+      { title: "Note two",   content: "Content two",   category: "study"    },
+      { title: "Note three", content: "Content three", category: "personal" }
+    ]
+  };
+  const successRes = await fetch(`${BASE_URL}/bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bulkData)
+  });
+  const successData = await successRes.json();
+  console.log("Success test status:", successRes.status);
+  console.log("Success test response:", successData);
+  if (successRes.status !== 201 || successData.success !== true || successData.data.length !== 3) {
+    throw new Error("Success test failed for Endpoint 2");
+  }
+  
+  console.log("Endpoint 2 test passed!");
+  return successData.data;
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
     if (testNum === "1") {
       await testEndpoint1();
+    } else if (testNum === "2") {
+      await testEndpoint2();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
