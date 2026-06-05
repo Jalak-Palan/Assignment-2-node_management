@@ -313,6 +313,48 @@ const testEndpoint8 = async () => {
   console.log("Endpoint 8 test passed!");
 };
 
+const testEndpoint9 = async () => {
+  console.log("\n--- Testing Endpoint 9: GET /api/notes/category/:category (Get by Category) ---");
+
+  // Test invalid category (status 400)
+  const invalidRes = await fetch(`${BASE_URL}/category/invalidcat`);
+  const invalidData = await invalidRes.json();
+  console.log("Invalid category status:", invalidRes.status);
+  console.log("Invalid category response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Invalid category test failed for Endpoint 9");
+  }
+
+  // Find and delete all study notes to ensure category "study" is empty
+  const allRes2 = await fetch(BASE_URL);
+  const allData2 = await allRes2.json();
+  const studyNotes = allData2.data.filter(n => n.category === "study");
+  for (const sn of studyNotes) {
+    await fetch(`${BASE_URL}/${sn._id}`, { method: "DELETE" });
+  }
+
+  // Test not found (status 404) for empty category "study"
+  const emptyRes = await fetch(`${BASE_URL}/category/study`);
+  const emptyData = await emptyRes.json();
+  console.log("Empty category status:", emptyRes.status);
+  console.log("Empty category response:", emptyData);
+  if (emptyRes.status !== 404 || emptyData.success !== false || emptyData.message !== "No notes found for category: study") {
+    throw new Error("Empty category test failed for Endpoint 9");
+  }
+
+  // Test successful fetch (status 200) for "personal"
+  const successRes = await fetch(`${BASE_URL}/category/personal`);
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success count:", successData.count);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || successData.count < 1) {
+    throw new Error("Success test failed for Endpoint 9");
+  }
+
+  console.log("Endpoint 9 test passed!");
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -332,6 +374,8 @@ const run = async () => {
       await testEndpoint7();
     } else if (testNum === "8") {
       await testEndpoint8();
+    } else if (testNum === "9") {
+      await testEndpoint9();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
