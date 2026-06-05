@@ -1,9 +1,8 @@
 const express = require("express");
 const router = express.Router();
+const { createNote } = require("../controllers/note.controller");
 
-// Temporary stub route to verify server
-router.get("/health", (req, res) => {
-  res.status(200).json({ success: true, message: "API is healthy", data: null });
-});
+// CRUD single-item routes
+router.post("/", createNote);
 
 module.exports = router;

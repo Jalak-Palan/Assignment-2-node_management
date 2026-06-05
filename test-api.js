@@ -1,0 +1,56 @@
+const BASE_URL = "http://127.0.0.1:5000/api/notes";
+
+const testEndpoint1 = async () => {
+  console.log("\n--- Testing Endpoint 1: POST /api/notes (Create Note) ---");
+  
+  // Test validation error
+  const invalidRes = await fetch(BASE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category: "work" }) // missing title and content
+  });
+  const invalidData = await invalidRes.json();
+  console.log("Validation test status:", invalidRes.status);
+  console.log("Validation test response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Validation test failed for Endpoint 1");
+  }
+
+  // Test successful creation
+  const noteData = {
+    title: "Team standup agenda",
+    content: "Discuss sprint blockers and deployment plan",
+    category: "work",
+    isPinned: true
+  };
+  const successRes = await fetch(BASE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(noteData)
+  });
+  const successData = await successRes.json();
+  console.log("Success test status:", successRes.status);
+  console.log("Success test response:", successData);
+  if (successRes.status !== 201 || successData.success !== true || !successData.data._id) {
+    throw new Error("Success test failed for Endpoint 1");
+  }
+  
+  console.log("Endpoint 1 test passed!");
+  return successData.data;
+};
+
+const run = async () => {
+  const testNum = process.argv[2];
+  try {
+    if (testNum === "1") {
+      await testEndpoint1();
+    } else {
+      console.log("Specify a valid test number: e.g. node test-api.js 1");
+    }
+  } catch (err) {
+    console.error("Test failed:", err.message);
+    process.exit(1);
+  }
+};
+
+run();
