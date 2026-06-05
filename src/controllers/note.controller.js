@@ -16,12 +16,7 @@ const createNote = async (req, res, next) => {
       });
     }
 
-    const newNote = await Note.create({
-      title,
-      content,
-      category,
-      isPinned
-    });
+    const newNote = await Note.create({ title, content, category, isPinned });
 
     return res.status(201).json({
       success: true,
@@ -48,7 +43,6 @@ const createBulkNotes = async (req, res, next) => {
       });
     }
 
-    // Validate that each note has title and content
     for (const note of notes) {
       if (!note.title || !note.content) {
         return res.status(400).json({
@@ -274,7 +268,6 @@ const deleteBulkNotes = async (req, res, next) => {
       });
     }
 
-    // Validate that each ID is a valid ObjectId
     for (const id of ids) {
       if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({
@@ -410,6 +403,140 @@ const getNoteSummary = async (req, res, next) => {
   }
 };
 
+// ─────────────────────────────────────────────
+// SECTION 3: QUERY PARAMETERS
+// ─────────────────────────────────────────────
+
+// @desc    Filter notes by any query param (title, content, category, isPinned)
+// @route   GET /api/notes/filter?title=&category=&isPinned=&content=
+// @access  Public
+const filterNotes = async (req, res, next) => {
+  try {
+    const { title, content, category, isPinned } = req.query;
+    const filter = {};
+
+    if (title) filter.title = { $regex: title, $options: "i" };
+    if (content) filter.content = { $regex: content, $options: "i" };
+    if (category) filter.category = category;
+    if (isPinned !== undefined) filter.isPinned = isPinned === "true";
+
+    const notes = await Note.find(filter);
+
+    return res.status(200).json({
+      success: true,
+      message: "Filtered notes fetched successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get all pinned notes
+// @route   GET /api/notes/filter/pinned
+// @access  Public
+const getPinnedNotes = async (req, res, next) => {
+  try {
+    const notes = await Note.find({ isPinned: true });
+
+    return res.status(200).json({
+      success: true,
+      message: "Pinned notes fetched successfully",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Filter notes by category via query param
+// @route   GET /api/notes/filter/category?category=work
+// @access  Public
+const filterByCategory = async (req, res, next) => {
+  try {
+    const { category } = req.query;
+    const allowedCategories = ["work", "personal", "study"];
+
+    if (!category) {
+      return res.status(400).json({
+        success: false,
+        message: "category query parameter is required",
+        data: null
+      });
+    }
+
+    if (!allowedCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category. Allowed: work, personal, study",
+        data: null
+      });
+    }
+
+    const notes = await Note.find({ category });
+
+    return res.status(200).json({
+      success: true,
+      message: `Notes filtered by category: ${category}`,
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Filter notes by date range
+// @route   GET /api/notes/filter/date-range?startDate=&endDate=
+// @access  Public
+const filterByDateRange = async (req, res, next) => {
+  try {
+    const { startDate, endDate } = req.query;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        message: "Both startDate and endDate query parameters are required",
+        data: null
+      });
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid date format. Use ISO 8601 (e.g. 2024-01-01)",
+        data: null
+      });
+    }
+
+    if (start > end) {
+      return res.status(400).json({
+        success: false,
+        message: "startDate must be before or equal to endDate",
+        data: null
+      });
+    }
+
+    end.setHours(23, 59, 59, 999);
+
+    const notes = await Note.find({ createdAt: { $gte: start, $lte: end } });
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes filtered by date range",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -421,5 +548,9 @@ module.exports = {
   deleteBulkNotes,
   getNotesByCategory,
   getNotesByStatus,
-  getNoteSummary
+  getNoteSummary,
+  filterNotes,
+  getPinnedNotes,
+  filterByCategory,
+  filterByDateRange
 };

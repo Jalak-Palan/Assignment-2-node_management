@@ -11,12 +11,22 @@ const {
   deleteBulkNotes,
   getNotesByCategory,
   getNotesByStatus,
-  getNoteSummary
+  getNoteSummary,
+  filterNotes,
+  getPinnedNotes,
+  filterByCategory,
+  filterByDateRange
 } = require("../controllers/note.controller");
 
 // ─── BULK ROUTES (must come before /:id) ───────────────────────────────────
 router.post("/bulk", createBulkNotes);
 router.delete("/bulk", deleteBulkNotes);
+
+// ─── SECTION 3: QUERY PARAMETER FILTERS ────────────────────────────────────
+router.get("/filter/pinned", getPinnedNotes);               // 13
+router.get("/filter/category", filterByCategory);           // 14
+router.get("/filter/date-range", filterByDateRange);        // 15
+router.get("/filter", filterNotes);                         // 12
 
 // ─── SECTION 2: ROUTE PARAMETERS ───────────────────────────────────────────
 router.get("/category/:category", getNotesByCategory);      // 9
