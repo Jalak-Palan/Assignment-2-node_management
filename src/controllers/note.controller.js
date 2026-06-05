@@ -259,6 +259,44 @@ const deleteNote = async (req, res, next) => {
   }
 };
 
+// @desc    Delete bulk notes
+// @route   DELETE /api/notes/bulk
+// @access  Public
+const deleteBulkNotes = async (req, res, next) => {
+  try {
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "ids array is required and cannot be empty",
+        data: null
+      });
+    }
+
+    // Validate that each ID is a valid ObjectId
+    for (const id of ids) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: "All IDs in the array must be valid note IDs",
+          data: null
+        });
+      }
+    }
+
+    const deleteResult = await Note.deleteMany({ _id: { $in: ids } });
+
+    return res.status(200).json({
+      success: true,
+      message: `${deleteResult.deletedCount} notes deleted successfully`,
+      data: null
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -266,5 +304,6 @@ module.exports = {
   getNoteById,
   replaceNote,
   updateNote,
-  deleteNote
+  deleteNote,
+  deleteBulkNotes
 };

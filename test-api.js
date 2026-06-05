@@ -266,6 +266,53 @@ const testEndpoint7 = async () => {
   console.log("Endpoint 7 test passed!");
 };
 
+const testEndpoint8 = async () => {
+  console.log("\n--- Testing Endpoint 8: DELETE /api/notes/bulk (Delete Bulk Notes) ---");
+
+  // First create a few notes to delete
+  const bulkData = {
+    notes: [
+      { title: "Delete Me 1", content: "Content 1" },
+      { title: "Delete Me 2", content: "Content 2" }
+    ]
+  };
+  const createRes = await fetch(`${BASE_URL}/bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bulkData)
+  });
+  const createData = await createRes.json();
+  const idsToDelete = createData.data.map(n => n._id);
+
+  // Test validation error (empty ids array)
+  const invalidRes = await fetch(`${BASE_URL}/bulk`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: [] })
+  });
+  const invalidData = await invalidRes.json();
+  console.log("Validation test status:", invalidRes.status);
+  console.log("Validation test response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Validation test failed for Endpoint 8");
+  }
+
+  // Test successful delete (status 200)
+  const successRes = await fetch(`${BASE_URL}/bulk`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids: idsToDelete })
+  });
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || !successData.message.includes("2 notes deleted")) {
+    throw new Error("Success test failed for Endpoint 8");
+  }
+
+  console.log("Endpoint 8 test passed!");
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -283,6 +330,8 @@ const run = async () => {
       await testEndpoint6();
     } else if (testNum === "7") {
       await testEndpoint7();
+    } else if (testNum === "8") {
+      await testEndpoint8();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
