@@ -179,6 +179,47 @@ const testEndpoint5 = async () => {
   return successData.data;
 };
 
+const testEndpoint6 = async () => {
+  console.log("\n--- Testing Endpoint 6: PATCH /api/notes/:id (Update Note Partially) ---");
+
+  // Fetch all notes to get a valid ID
+  const allRes = await fetch(BASE_URL);
+  const allData = await allRes.json();
+  const validId = allData.data[0]._id;
+
+  // Test validation error (empty body)
+  const invalidRes = await fetch(`${BASE_URL}/${validId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const invalidData = await invalidRes.json();
+  console.log("Validation test status:", invalidRes.status);
+  console.log("Validation test response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false || invalidData.message !== "No fields provided to update") {
+    throw new Error("Validation test failed for Endpoint 6");
+  }
+
+  // Test successful update (e.g. toggle isPinned to true)
+  const patchData = {
+    isPinned: true
+  };
+  const successRes = await fetch(`${BASE_URL}/${validId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patchData)
+  });
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || successData.data.isPinned !== true) {
+    throw new Error("Success test failed for Endpoint 6");
+  }
+
+  console.log("Endpoint 6 test passed!");
+  return successData.data;
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -192,6 +233,8 @@ const run = async () => {
       await testEndpoint4();
     } else if (testNum === "5") {
       await testEndpoint5();
+    } else if (testNum === "6") {
+      await testEndpoint6();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
