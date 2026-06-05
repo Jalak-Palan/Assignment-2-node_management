@@ -135,6 +135,50 @@ const testEndpoint4 = async () => {
   return successData.data;
 };
 
+const testEndpoint5 = async () => {
+  console.log("\n--- Testing Endpoint 5: PUT /api/notes/:id (Replace Note) ---");
+
+  // Fetch all notes to get a valid ID
+  const allRes = await fetch(BASE_URL);
+  const allData = await allRes.json();
+  const validId = allData.data[0]._id;
+
+  // Test validation error (missing title or content)
+  const invalidRes = await fetch(`${BASE_URL}/${validId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category: "study" })
+  });
+  const invalidData = await invalidRes.json();
+  console.log("Validation test status:", invalidRes.status);
+  console.log("Validation test response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Validation test failed for Endpoint 5");
+  }
+
+  // Test successful replace
+  const replaceData = {
+    title: "Completely new title",
+    content: "Completely new content",
+    category: "personal",
+    isPinned: false
+  };
+  const successRes = await fetch(`${BASE_URL}/${validId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(replaceData)
+  });
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || successData.data.title !== "Completely new title" || successData.data.isPinned !== false) {
+    throw new Error("Success test failed for Endpoint 5");
+  }
+
+  console.log("Endpoint 5 test passed!");
+  return successData.data;
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -146,6 +190,8 @@ const run = async () => {
       await testEndpoint3();
     } else if (testNum === "4") {
       await testEndpoint4();
+    } else if (testNum === "5") {
+      await testEndpoint5();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
