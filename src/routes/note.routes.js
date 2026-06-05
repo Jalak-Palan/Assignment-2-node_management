@@ -1,20 +1,34 @@
 const express = require("express");
 const router = express.Router();
-const { createNote, createBulkNotes, getAllNotes, getNoteById, replaceNote, updateNote, deleteNote, deleteBulkNotes, getNotesByCategory } = require("../controllers/note.controller");
+const {
+  createNote,
+  createBulkNotes,
+  getAllNotes,
+  getNoteById,
+  replaceNote,
+  updateNote,
+  deleteNote,
+  deleteBulkNotes,
+  getNotesByCategory,
+  getNotesByStatus,
+  getNoteSummary
+} = require("../controllers/note.controller");
 
-// CRUD bulk routes first
+// ─── BULK ROUTES (must come before /:id) ───────────────────────────────────
 router.post("/bulk", createBulkNotes);
 router.delete("/bulk", deleteBulkNotes);
 
-// Route param sections
-router.get("/category/:category", getNotesByCategory);
+// ─── SECTION 2: ROUTE PARAMETERS ───────────────────────────────────────────
+router.get("/category/:category", getNotesByCategory);      // 9
+router.get("/status/:isPinned", getNotesByStatus);          // 10
 
-// CRUD single-item routes
-router.post("/", createNote);
-router.get("/", getAllNotes);
-router.get("/:id", getNoteById);
-router.put("/:id", replaceNote);
-router.patch("/:id", updateNote);
-router.delete("/:id", deleteNote);
+// ─── SECTION 1: CRUD ───────────────────────────────────────────────────────
+router.post("/", createNote);                               // 1
+router.get("/", getAllNotes);                               // 3
+router.get("/:id/summary", getNoteSummary);                 // 11
+router.get("/:id", getNoteById);                            // 4
+router.put("/:id", replaceNote);                            // 5
+router.patch("/:id", updateNote);                           // 6
+router.delete("/:id", deleteNote);                          // 7
 
 module.exports = router;

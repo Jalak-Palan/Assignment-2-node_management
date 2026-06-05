@@ -334,6 +334,82 @@ const getNotesByCategory = async (req, res, next) => {
   }
 };
 
+// @desc    Get notes by pinned status
+// @route   GET /api/notes/status/:isPinned
+// @access  Public
+const getNotesByStatus = async (req, res, next) => {
+  try {
+    const { isPinned } = req.params;
+
+    if (isPinned !== "true" && isPinned !== "false") {
+      return res.status(400).json({
+        success: false,
+        message: "isPinned must be true or false",
+        data: null
+      });
+    }
+
+    const pinned = isPinned === "true";
+    const notes = await Note.find({ isPinned: pinned });
+
+    return res.status(200).json({
+      success: true,
+      message: pinned ? "Fetched all pinned notes" : "Fetched all unpinned notes",
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get a summary of a single note (title + excerpt + meta)
+// @route   GET /api/notes/:id/summary
+// @access  Public
+const getNoteSummary = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid note ID",
+        data: null
+      });
+    }
+
+    const note = await Note.findById(id);
+
+    if (!note) {
+      return res.status(404).json({
+        success: false,
+        message: "Note not found",
+        data: null
+      });
+    }
+
+    const excerpt =
+      note.content.length > 100
+        ? note.content.substring(0, 100) + "..."
+        : note.content;
+
+    return res.status(200).json({
+      success: true,
+      message: "Note summary fetched successfully",
+      data: {
+        id: note._id,
+        title: note.title,
+        excerpt,
+        category: note.category,
+        isPinned: note.isPinned,
+        createdAt: note.createdAt
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -343,5 +419,7 @@ module.exports = {
   updateNote,
   deleteNote,
   deleteBulkNotes,
-  getNotesByCategory
+  getNotesByCategory,
+  getNotesByStatus,
+  getNoteSummary
 };
