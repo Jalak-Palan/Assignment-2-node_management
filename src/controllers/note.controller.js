@@ -620,25 +620,9 @@ const paginateByCategory = async (req, res, next) => {
   }
 };
 
-module.exports = {
-  createNote,
-  createBulkNotes,
-  getAllNotes,
-  getNoteById,
-  replaceNote,
-  updateNote,
-  deleteNote,
-  deleteBulkNotes,
-  getNotesByCategory,
-  getNotesByStatus,
-  getNoteSummary,
-  filterNotes,
-  getPinnedNotes,
-  filterByCategory,
-  filterByDateRange,
-  paginateNotes,
-  paginateByCategory
-};
+// ─────────────────────────────────────────────
+// SECTION 5: SORTING
+// ─────────────────────────────────────────────
 
 // @desc    Get all notes sorted by a field
 // @route   GET /api/notes/sort?sortBy=createdAt&order=desc

@@ -17,7 +17,9 @@ const {
   filterByCategory,
   filterByDateRange,
   paginateNotes,
-  paginateByCategory
+  paginateByCategory,
+  sortNotes,
+  sortPinnedNotes
 } = require("../controllers/note.controller");
 
 // ─── BULK ROUTES (must come before /:id) ───────────────────────────────────
@@ -33,6 +35,10 @@ router.get("/filter", filterNotes);                         // 12
 // ─── SECTION 4: PAGINATION ─────────────────────────────────────────────────
 router.get("/paginate/category/:category", paginateByCategory); // 17
 router.get("/paginate", paginateNotes);                     // 16
+
+// ─── SECTION 5: SORTING ────────────────────────────────────────────────────
+router.get("/sort/pinned", sortPinnedNotes);                // 19
+router.get("/sort", sortNotes);                             // 18
 
 // ─── SECTION 2: ROUTE PARAMETERS ───────────────────────────────────────────
 router.get("/category/:category", getNotesByCategory);      // 9
