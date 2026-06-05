@@ -95,6 +95,46 @@ const testEndpoint3 = async () => {
   return data.data;
 };
 
+const testEndpoint4 = async () => {
+  console.log("\n--- Testing Endpoint 4: GET /api/notes/:id (Get Note by ID) ---");
+
+  // Fetch all notes to get a valid ID
+  const allRes = await fetch(BASE_URL);
+  const allData = await allRes.json();
+  const validId = allData.data[0]._id;
+
+  // Test invalid ID format (status 400)
+  const invalidRes = await fetch(`${BASE_URL}/invalidid123`);
+  const invalidData = await invalidRes.json();
+  console.log("Invalid ID status:", invalidRes.status);
+  console.log("Invalid ID response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false || invalidData.message !== "Invalid note ID") {
+    throw new Error("Invalid ID test failed for Endpoint 4");
+  }
+
+  // Test not found (status 404)
+  const nonExistentId = "600000000000000000000000";
+  const notFoundRes = await fetch(`${BASE_URL}/${nonExistentId}`);
+  const notFoundData = await notFoundRes.json();
+  console.log("Not found status:", notFoundRes.status);
+  console.log("Not found response:", notFoundData);
+  if (notFoundRes.status !== 404 || notFoundData.success !== false || notFoundData.message !== "Note not found") {
+    throw new Error("Not found test failed for Endpoint 4");
+  }
+
+  // Test successful fetch (status 200)
+  const successRes = await fetch(`${BASE_URL}/${validId}`);
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || successData.data._id !== validId) {
+    throw new Error("Success test failed for Endpoint 4");
+  }
+
+  console.log("Endpoint 4 test passed!");
+  return successData.data;
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -104,6 +144,8 @@ const run = async () => {
       await testEndpoint2();
     } else if (testNum === "3") {
       await testEndpoint3();
+    } else if (testNum === "4") {
+      await testEndpoint4();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
