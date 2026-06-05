@@ -537,6 +537,89 @@ const filterByDateRange = async (req, res, next) => {
   }
 };
 
+// ─────────────────────────────────────────────
+// SECTION 4: PAGINATION
+// ─────────────────────────────────────────────
+
+// @desc    Get all notes with pagination
+// @route   GET /api/notes/paginate?page=1&limit=10
+// @access  Public
+const paginateNotes = async (req, res, next) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const [notes, total] = await Promise.all([
+      Note.find().skip(skip).limit(limit),
+      Note.countDocuments()
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return res.status(200).json({
+      success: true,
+      message: "Notes paginated successfully",
+      data: notes,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get notes by category with pagination
+// @route   GET /api/notes/paginate/category/:category?page=1&limit=10
+// @access  Public
+const paginateByCategory = async (req, res, next) => {
+  try {
+    const { category } = req.params;
+    const allowedCategories = ["work", "personal", "study"];
+
+    if (!allowedCategories.includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category. Allowed: work, personal, study",
+        data: null
+      });
+    }
+
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const [notes, total] = await Promise.all([
+      Note.find({ category }).skip(skip).limit(limit),
+      Note.countDocuments({ category })
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+
+    return res.status(200).json({
+      success: true,
+      message: `Notes in category '${category}' paginated successfully`,
+      data: notes,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createNote,
   createBulkNotes,
@@ -552,5 +635,77 @@ module.exports = {
   filterNotes,
   getPinnedNotes,
   filterByCategory,
-  filterByDateRange
+  filterByDateRange,
+  paginateNotes,
+  paginateByCategory
+};
+
+// @desc    Get all notes sorted by a field
+// @route   GET /api/notes/sort?sortBy=createdAt&order=desc
+// @access  Public
+const sortNotes = async (req, res, next) => {
+  try {
+    const allowedFields = ["title", "createdAt", "updatedAt", "category"];
+    const sortBy = allowedFields.includes(req.query.sortBy)
+      ? req.query.sortBy
+      : "createdAt";
+    const order = req.query.order === "asc" ? 1 : -1;
+
+    const notes = await Note.find().sort({ [sortBy]: order });
+
+    return res.status(200).json({
+      success: true,
+      message: `Notes sorted by '${sortBy}' in '${order === 1 ? "asc" : "desc"}' order`,
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get pinned notes sorted by a field
+// @route   GET /api/notes/sort/pinned?sortBy=createdAt&order=desc
+// @access  Public
+const sortPinnedNotes = async (req, res, next) => {
+  try {
+    const allowedFields = ["title", "createdAt", "updatedAt", "category"];
+    const sortBy = allowedFields.includes(req.query.sortBy)
+      ? req.query.sortBy
+      : "createdAt";
+    const order = req.query.order === "asc" ? 1 : -1;
+
+    const notes = await Note.find({ isPinned: true }).sort({ [sortBy]: order });
+
+    return res.status(200).json({
+      success: true,
+      message: `Pinned notes sorted by '${sortBy}' in '${order === 1 ? "asc" : "desc"}' order`,
+      count: notes.length,
+      data: notes
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  createNote,
+  createBulkNotes,
+  getAllNotes,
+  getNoteById,
+  replaceNote,
+  updateNote,
+  deleteNote,
+  deleteBulkNotes,
+  getNotesByCategory,
+  getNotesByStatus,
+  getNoteSummary,
+  filterNotes,
+  getPinnedNotes,
+  filterByCategory,
+  filterByDateRange,
+  paginateNotes,
+  paginateByCategory,
+  sortNotes,
+  sortPinnedNotes
 };
