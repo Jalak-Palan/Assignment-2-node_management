@@ -1,0 +1,338 @@
+{
+  "info": {
+    "name": "Assignment 2 - Notes Management REST API",
+    "_postman_id": "a2-notes-management-api",
+    "description": "Complete collection for all 19 endpoints of the Notes Management REST API built with Node.js, Express & MongoDB.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "noteId",
+      "value": "PASTE_A_VALID_NOTE_ID_HERE",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Section 1 - CRUD",
+      "item": [
+        {
+          "name": "1. Create Single Note",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My First Note\",\n  \"content\": \"This is the content of my first note.\",\n  \"category\": \"work\",\n  \"isPinned\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Create Bulk Notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/bulk",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "bulk"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": [\n    { \"title\": \"Study Note 1\", \"content\": \"Content for study note 1\", \"category\": \"study\", \"isPinned\": false },\n    { \"title\": \"Personal Note 1\", \"content\": \"Content for personal note 1\", \"category\": \"personal\", \"isPinned\": true },\n    { \"title\": \"Work Note 2\", \"content\": \"Content for work note 2\", \"category\": \"work\", \"isPinned\": false }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Get All Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Note by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/{{noteId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "{{noteId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. Replace Note (PUT - Full Replace)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/{{noteId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "{{noteId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Completely Replaced Title\",\n  \"content\": \"Completely replaced content for this note.\",\n  \"category\": \"personal\",\n  \"isPinned\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Update Note (PATCH - Partial Update)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/{{noteId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "{{noteId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPinned\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Delete Note by ID",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/{{noteId}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "{{noteId}}"]
+            }
+          }
+        },
+        {
+          "name": "8. Delete Bulk Notes",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/bulk",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "bulk"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"PASTE_ID_1_HERE\",\n    \"PASTE_ID_2_HERE\"\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section 2 - Route Parameters",
+      "item": [
+        {
+          "name": "9. Get Notes by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/category/work",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "category", "work"]
+            },
+            "description": "Replace 'work' with 'personal' or 'study'"
+          }
+        },
+        {
+          "name": "10. Get Notes by Pinned Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/status/true",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "status", "true"]
+            },
+            "description": "Replace 'true' with 'false' to get unpinned notes"
+          }
+        },
+        {
+          "name": "11. Get Note Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/{{noteId}}/summary",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "{{noteId}}", "summary"]
+            },
+            "description": "Returns title, 100-char excerpt, category, isPinned, createdAt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section 3 - Query Parameters",
+      "item": [
+        {
+          "name": "12. Filter Notes (General)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/filter?title=note&category=work&isPinned=true",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "filter"],
+              "query": [
+                { "key": "title", "value": "note", "description": "Partial/regex match on title" },
+                { "key": "content", "value": "", "description": "Partial/regex match on content", "disabled": true },
+                { "key": "category", "value": "work", "description": "work | personal | study" },
+                { "key": "isPinned", "value": "true", "description": "true | false" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. Get Pinned Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/filter/pinned",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "filter", "pinned"]
+            }
+          }
+        },
+        {
+          "name": "14. Filter by Category (Query Param)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/filter/category?category=study",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "filter", "category"],
+              "query": [
+                { "key": "category", "value": "study", "description": "work | personal | study" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "15. Filter by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/filter/date-range?startDate=2024-01-01&endDate=2026-12-31",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "filter", "date-range"],
+              "query": [
+                { "key": "startDate", "value": "2024-01-01", "description": "ISO 8601 format YYYY-MM-DD" },
+                { "key": "endDate", "value": "2026-12-31", "description": "ISO 8601 format YYYY-MM-DD" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section 4 - Pagination",
+      "item": [
+        {
+          "name": "16. Paginate All Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/paginate?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "paginate"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Page number (default: 1)" },
+                { "key": "limit", "value": "10", "description": "Items per page (default: 10, max: 100)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "17. Paginate by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/paginate/category/personal?page=1&limit=5",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "paginate", "category", "personal"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "5" }
+              ]
+            },
+            "description": "Replace 'personal' with 'work' or 'study'"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Section 5 - Sorting",
+      "item": [
+        {
+          "name": "18. Sort All Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/sort?sortBy=createdAt&order=desc",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "sort"],
+              "query": [
+                { "key": "sortBy", "value": "createdAt", "description": "title | createdAt | updatedAt | category" },
+                { "key": "order", "value": "desc", "description": "asc | desc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "19. Sort Pinned Notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/notes/sort/pinned?sortBy=title&order=asc",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "notes", "sort", "pinned"],
+              "query": [
+                { "key": "sortBy", "value": "title", "description": "title | createdAt | updatedAt | category" },
+                { "key": "order", "value": "asc", "description": "asc | desc" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
