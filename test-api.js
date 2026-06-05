@@ -220,6 +220,52 @@ const testEndpoint6 = async () => {
   return successData.data;
 };
 
+const testEndpoint7 = async () => {
+  console.log("\n--- Testing Endpoint 7: DELETE /api/notes/:id (Delete Note) ---");
+
+  // Fetch all notes to get a valid ID (we will delete the first one)
+  const allRes = await fetch(BASE_URL);
+  const allData = await allRes.json();
+  const validId = allData.data[0]._id;
+
+  // Test invalid ID format (status 400)
+  const invalidRes = await fetch(`${BASE_URL}/invalidid123`, { method: "DELETE" });
+  const invalidData = await invalidRes.json();
+  console.log("Invalid ID status:", invalidRes.status);
+  console.log("Invalid ID response:", invalidData);
+  if (invalidRes.status !== 400 || invalidData.success !== false) {
+    throw new Error("Invalid ID test failed for Endpoint 7");
+  }
+
+  // Test not found (status 404)
+  const nonExistentId = "600000000000000000000000";
+  const notFoundRes = await fetch(`${BASE_URL}/${nonExistentId}`, { method: "DELETE" });
+  const notFoundData = await notFoundRes.json();
+  console.log("Not found status:", notFoundRes.status);
+  console.log("Not found response:", notFoundData);
+  if (notFoundRes.status !== 404 || notFoundData.success !== false) {
+    throw new Error("Not found test failed for Endpoint 7");
+  }
+
+  // Test successful delete (status 200)
+  const successRes = await fetch(`${BASE_URL}/${validId}`, { method: "DELETE" });
+  const successData = await successRes.json();
+  console.log("Success status:", successRes.status);
+  console.log("Success response:", successData);
+  if (successRes.status !== 200 || successData.success !== true || successData.data !== null) {
+    throw new Error("Success test failed for Endpoint 7");
+  }
+
+  // Verify it is actually deleted
+  const verifyRes = await fetch(`${BASE_URL}/${validId}`);
+  console.log("Verification fetch status (should be 404):", verifyRes.status);
+  if (verifyRes.status !== 404) {
+    throw new Error("Verification of deletion failed for Endpoint 7");
+  }
+
+  console.log("Endpoint 7 test passed!");
+};
+
 const run = async () => {
   const testNum = process.argv[2];
   try {
@@ -235,6 +281,8 @@ const run = async () => {
       await testEndpoint5();
     } else if (testNum === "6") {
       await testEndpoint6();
+    } else if (testNum === "7") {
+      await testEndpoint7();
     } else {
       console.log("Specify a valid test number: e.g. node test-api.js 1");
     }
